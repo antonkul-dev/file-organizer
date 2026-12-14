@@ -24,7 +24,7 @@ def categorize_file(filename: str) -> str:
 
 #Gives back a Categorization of all Files on a given Path
 def scan_directory(directory: Path) -> dict:
-    directoryDict = {
+    categorized_files = {
         "Documents": [],
         "Images": [],
         "Videos": [],
@@ -37,5 +37,17 @@ def scan_directory(directory: Path) -> dict:
 
     for file in directory.iterdir():
         if file.is_file():
-            directoryDict[categorize_file(file.name)].append(file)
-    return directoryDict
+            categorized_files[categorize_file(file.name)].append(file)
+    return categorized_files
+
+def organize_directory(directory: Path):
+    categorized_files = scan_directory(directory)
+    for category, files in categorized_files.items():
+        new_folder = directory / category
+        new_folder.mkdir(exist_ok=True)
+        for file in files:
+            destination = new_folder / file.name
+            if not destination.exists():
+                file.rename(destination)
+            else:
+                print(destination, "already exists!")
