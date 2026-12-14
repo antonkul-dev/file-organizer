@@ -1,4 +1,7 @@
 from pathlib import Path
+
+#Dictionary of extensions
+#Extensions can be moved or added freely from Category to Category
 FILE_CATEGORIES = {
     "Documents": {".pdf", ".docx", ".doc", ".txt", ".odt", ".xlsx", ".pptx"},
     "Images": {".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp"},
@@ -9,6 +12,7 @@ FILE_CATEGORIES = {
     "Applications": {".exe", ".msi", ".deb", ".rpm", ".appimage"}
 }
 
+#Catedorize the Files by their extensions
 def categorize_file(filename: str) -> str:
     extension = Path(filename).suffix.lower()
 
@@ -18,19 +22,20 @@ def categorize_file(filename: str) -> str:
 
     return "Other"
 
+#Gives back a Categorization of all Files on a given Path
 def scan_directory(directory: Path) -> dict:
     directoryDict = {
-        "Documents": {},
-        "Images": {},
-        "Videos": {},
-        "Audio": {},
-        "Archives": {},
-        "Code": {},
-        "Applications": {},
-        "Other": {},
+        "Documents": [],
+        "Images": [],
+        "Videos": [],
+        "Audio": [],
+        "Archives": [],
+        "Code": [],
+        "Applications": [],
+        "Other": [],
     }
-    
+
     for file in directory.iterdir():
         if file.is_file():
-            print(file.name, categorize_file(file.name))
-    return
+            directoryDict[categorize_file(file.name)].append(file)
+    return directoryDict
