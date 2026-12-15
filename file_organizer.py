@@ -42,8 +42,20 @@ def scan_directory(directory: Path) -> dict:
 
 #Organizes the Directory
 def organize_directory(directory: Path, dry_run : bool = True):
-    categorized_files = scan_directory(directory)
     dry = "[DRY RUN]"
+    
+    if not directory.exists():
+        logger.error(f"Directory doesnt exists: {directory}")
+        return
+    if not directory.is_dir():
+        logger.error(f"Given path is not a Directory: {directory}")
+        return
+    
+    try:
+        categorized_files = scan_directory(directory)
+    except OSError as error:
+        logger.error(f"Could not scan directory {directory}: {error}")
+        return
 
     for category, files in categorized_files.items():
         new_folder = directory / category
