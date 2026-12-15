@@ -33,21 +33,39 @@ def scan_directory(directory: Path) -> dict:
 
     return categorized_files
 
-def organize_directory(directory: Path):
+#Organizes the Directory
+def organize_directory(directory: Path, dry_run : bool = True):
     categorized_files = scan_directory(directory)
+    dry = "[DRY RUN]"
+
     for category, files in categorized_files.items():
         new_folder = directory / category
-        try:
-            new_folder.mkdir(exist_ok=True)
-        except OSError as error:
-            print(f"Could not make Directory {new_folder}: {error}")
-            continue
+
+        if dry_run:
+            if not new_folder.exists():
+                print(f"{dry} Create Directory {new_folder}")
+            else:
+                print(f"{dry} Directory already exists: {new_folder}")
+        else:
+            try:
+                new_folder.mkdir(exist_ok=True)
+            except OSError as error:
+                print(f"Could not make Directory {new_folder}: {error}")
+                continue
+
         for file in files:
             destination = new_folder / file.name
-            if not destination.exists():
-                try:
-                    file.rename(destination)
-                except OSError as error:
-                    print(f"Could not move {file.name}: {error}")
+
+            if dry_run:
+                if not destination.exists():
+                    print(f"{dry} Move {file} to {destination}")
+                else:
+                    print(f"{dry}{destination} already exists!")
             else:
-                print(destination, "already exists!")
+                if not destination.exists():
+                    try:
+                        file.rename(destination)
+                    except OSError as error:
+                        print(f"Could not move {file.name}: {error}")
+                else:
+                    print(destination, "already exists!")
