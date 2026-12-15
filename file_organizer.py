@@ -1,4 +1,5 @@
 from pathlib import Path
+import logging
 
 #Dictionary of extensions
 #Extensions can be moved or added freely from Category to Category
@@ -12,6 +13,12 @@ FILE_CATEGORIES = {
     "Applications": {".exe", ".msi", ".deb", ".rpm", ".appimage"},
     "Other": set()
 }
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s"
+)
+logger = logging.getLogger(__name__)
 
 #Catedorize the Files by their extensions
 def categorize_file(filename: str) -> str:
@@ -43,14 +50,18 @@ def organize_directory(directory: Path, dry_run : bool = True):
 
         if dry_run:
             if not new_folder.exists():
-                print(f"{dry} Create Directory {new_folder}")
+                logger.info(f"{dry} Would create: {new_folder}")
             else:
-                print(f"{dry} Directory already exists: {new_folder}")
+                logger.debug(f"{dry} Directory already exists: {new_folder}")
         else:
             try:
-                new_folder.mkdir(exist_ok=True)
+                if not new_folder.exists():
+                    new_folder.mkdir()
+                    logger.info(f"Created Directory {new_folder}")
+                else:
+                    logger.debug(f"Directory already exists: {new_folder}")
             except OSError as error:
-                print(f"Could not make Directory {new_folder}: {error}")
+                logger.error(f"Could not make Directory {new_folder}: {error}")
                 continue
 
         for file in files:
@@ -58,14 +69,15 @@ def organize_directory(directory: Path, dry_run : bool = True):
 
             if dry_run:
                 if not destination.exists():
-                    print(f"{dry} Move {file} to {destination}")
+                    logger.info(f"{dry} Would move: {file} to {destination}")
                 else:
-                    print(f"{dry}{destination} already exists!")
+                    logger.warning(f"{dry}File already exists: {destination}")
             else:
                 if not destination.exists():
                     try:
                         file.rename(destination)
+                        logger.info(f"Moved: {file} to {destination}")
                     except OSError as error:
-                        print(f"Could not move {file.name}: {error}")
+                        logger.error(f"Could not move {file.name}: {error}")
                 else:
-                    print(destination, "already exists!")
+                    logger.warning(f"File already exists: {destination}")
