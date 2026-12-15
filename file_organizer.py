@@ -9,7 +9,8 @@ FILE_CATEGORIES = {
     "Audio": {".mp3", ".wav", ".flac", ".ogg", ".aac"},
     "Archives": {".zip", ".rar", ".7z", ".tar", ".gz"},
     "Code": {".py", ".java", ".c", ".cpp", ".js", ".html", ".css"},
-    "Applications": {".exe", ".msi", ".deb", ".rpm", ".appimage"}
+    "Applications": {".exe", ".msi", ".deb", ".rpm", ".appimage"},
+    "Other": set()
 }
 
 #Catedorize the Files by their extensions
@@ -24,30 +25,29 @@ def categorize_file(filename: str) -> str:
 
 #Gives back a Categorization of all Files on a given Path
 def scan_directory(directory: Path) -> dict:
-    categorized_files = {
-        "Documents": [],
-        "Images": [],
-        "Videos": [],
-        "Audio": [],
-        "Archives": [],
-        "Code": [],
-        "Applications": [],
-        "Other": [],
-    }
+    categorized_files = {category: [] for category in FILE_CATEGORIES}
 
     for file in directory.iterdir():
         if file.is_file():
             categorized_files[categorize_file(file.name)].append(file)
+
     return categorized_files
 
 def organize_directory(directory: Path):
     categorized_files = scan_directory(directory)
     for category, files in categorized_files.items():
         new_folder = directory / category
-        new_folder.mkdir(exist_ok=True)
+        try:
+            new_folder.mkdir(exist_ok=True)
+        except OSError as error:
+            print(f"Could not make Directory {new_folder}: {error}")
+            continue
         for file in files:
             destination = new_folder / file.name
             if not destination.exists():
-                file.rename(destination)
+                try:
+                    file.rename(destination)
+                except OSError as error:
+                    print(f"Could not move {file.name}: {error}")
             else:
                 print(destination, "already exists!")
