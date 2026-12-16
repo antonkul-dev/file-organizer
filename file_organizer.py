@@ -1,5 +1,6 @@
 from pathlib import Path
 import logging
+import argparse
 
 #Dictionary of extensions
 #Extensions can be moved or added freely from Category to Category
@@ -13,12 +14,22 @@ FILE_CATEGORIES = {
     "Applications": {".exe", ".msi", ".deb", ".rpm", ".appimage"},
     "Other": set()
 }
-
+#Create and configure Logger
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s"
 )
 logger = logging.getLogger(__name__)
+
+#Argument Parser
+def parse_arguments():
+    parser = argparse.ArgumentParser(
+        description="Organize files into categorized directories."
+    )
+    parser.add_argument("directory", help="Directory to organize")
+    parser.add_argument("--execute", action="store_true", help="Actually move files")
+
+    return parser.parse_args()
 
 #Catedorize the Files by their extensions
 def categorize_file(filename: str) -> str:
@@ -41,9 +52,9 @@ def scan_directory(directory: Path) -> dict:
     return categorized_files
 
 #Organizes the Directory
-def organize_directory(directory: Path, dry_run : bool = True):
+def organize_directory(directory: Path, dry_run : bool):
     dry = "[DRY RUN]"
-    
+
     if not directory.exists():
         logger.error(f"Directory doesnt exists: {directory}")
         return
@@ -93,3 +104,16 @@ def organize_directory(directory: Path, dry_run : bool = True):
                         logger.error(f"Could not move {file.name}: {error}")
                 else:
                     logger.warning(f"File already exists: {destination}")
+
+
+def main():
+    args = parse_arguments()
+    
+    directory = Path(args.directory)
+    dry_run = not args.execute
+
+    organize_directory(directory, dry_run)
+
+
+if __name__ == "__main__":
+    main()
