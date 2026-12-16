@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+if [[ $# -eq 0 ]]; then
+    echo "Hello World!"
+    exit 0
+fi
+
+case "$1" in
+    --run)
+        if [[ $# -eq 2 ]]; then
+            python3 file_organizer.py "$2" || exit $?
+            exit 0
+        fi
+        if [[ $# -eq 3 && $3 == "--execute" ]]; then
+            python3 file_organizer.py "$2" --execute || exit $?
+            exit 0
+        fi
+        echo "Invalid Arguments"
+        exit 1
+        ;;
+    --help)
+        echo "Help mode"
+        ;;
+    *)
+        echo "Unknown argument"
+        ;;
+esac
