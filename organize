@@ -9,27 +9,45 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 case "$1" in
     --run)
-        if [[ $# -eq 2 ]]; then
-            python3 "$SCRIPT_DIR/file_organizer.py" "$2"
-            exit 0
+        if [[ $# -lt 2 ]]; then
+            echo "Missing directory argument"
+            exit 1
         fi
-        if [[ $# -eq 3 && "$3" == "--execute" ]]; then
-            python3 "$SCRIPT_DIR/file_organizer.py" "$2" --execute
-            exit 0
+
+        if [[ $# -gt 4 ]]; then
+            echo "Too many arguments"
+            exit 1
         fi
-        echo "Invalid Arguments for --run"
-        exit 1
+
+        PYTHON_ARGS=("$2")
+
+        for arg in "${@:3}"; do
+            case "$arg" in
+                --execute|--log)
+                    PYTHON_ARGS+=("$arg")
+                    ;;
+                *)
+                    echo "Invalid argument: $arg"
+                    exit 1
+                    ;;
+            esac
+        done
+
+        exec python3 "$SCRIPT_DIR/file_organizer.py" "${PYTHON_ARGS[@]}"
         ;;
+
     --help)
-        echo "Help mode"
+        echo "Usage: organize --run DIRECTORY [--execute] [--log]"
         exit 0
         ;;
+
     --log)
         echo "Show log"
         exit 0
         ;;
+
     *)
-        echo "Unknown argument"
+        echo "Unknown argument: $1"
         exit 1
         ;;
 esac
