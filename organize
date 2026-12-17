@@ -49,7 +49,10 @@ case "$1" in
         ;;
 
     --help)
-        echo "Usage: organize --run DIRECTORY [--execute] [--log]"
+        echo "Usage:"
+        echo "  organize"
+        echo "  organize --run DIRECTORY [--execute] [--log]"
+        echo "  organize --log"
         exit 0
         ;;
 
