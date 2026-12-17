@@ -92,7 +92,7 @@ def main():
     dry_run_checkbox.grid(row=1, column=0, padx=10, pady=10, sticky="w")
 
     # Open log checkbox
-    open_log = tk.BooleanVar(value=False)
+    open_log = tk.BooleanVar(value=True)
 
     open_log_checkbox = ttk.Checkbutton(
         root,
