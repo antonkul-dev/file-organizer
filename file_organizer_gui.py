@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import subprocess
 from pathlib import Path
+import threading
+import queue
 
 
 def browse_directory(entry):
@@ -17,11 +19,60 @@ def directory_not_selected():
         "Please select a directory first."
     )
     
-def check_process(root, process):
+def check_process(root, process, output_queue, loading_window, progress, label):
+    while not output_queue.empty():
+        line = output_queue.get()
+
+        if line is None:
+            continue
+
+        if line.startswith("PROGRESS:"):
+            current, total = map(
+                int,
+                line.replace("PROGRESS:", "").strip().split("/")
+            )
+
+            if total > 0:
+                percentage = current / total * 100
+                progress.config(value=percentage)
+                label.config(text=f"Organizing files... {percentage:.0f}%")
+
     if process.poll() is None:
-        root.after(100, lambda: check_process(root, process))
+        root.after(
+            100,
+            lambda: check_process(
+                root, process, output_queue,
+                loading_window, progress, label
+            )
+        )
     else:
+        loading_window.destroy()
         root.destroy()
+
+def show_loading_window(root):
+    loading_window = tk.Toplevel(root)
+    loading_window.title("Working...")
+    loading_window.geometry("350x120")
+    loading_window.resizable(False, False)
+
+    label = ttk.Label(loading_window, text="Organizing files...")
+    label.pack(pady=(20, 10))
+
+    progress = ttk.Progressbar(
+        loading_window,
+        mode="determinate",
+        maximum=100,
+        length=300
+    )
+    progress.pack(pady=5)
+
+    return loading_window, progress, label
+
+def read_process_output(process, output_queue):
+    for line in process.stdout:
+        output_queue.put(line.strip())
+
+    output_queue.put(None)
 
 def run_organizer(root, directory_entry, dry_run, open_log,
                   run_button, cancel_button, dry_run_checkbox,
@@ -44,7 +95,13 @@ def run_organizer(root, directory_entry, dry_run, open_log,
         command.append("--log")
 
     try:
-        process = subprocess.Popen(command)
+        process = subprocess.Popen(
+                            command,
+                            stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT,
+                            text=True,
+                            bufsize=1
+                            )
     except OSError as error:
         print(f"Could not start organizer: {error}")
         return
@@ -54,7 +111,19 @@ def run_organizer(root, directory_entry, dry_run, open_log,
     directory_entry.config(state="disabled")
     dry_run_checkbox.config(state="disabled")
     open_log_checkbox.config(state="disabled")
-    check_process(root, process)
+
+    loading_window, progress, label = show_loading_window(root)
+
+    output_queue = queue.Queue()
+
+    reader = threading.Thread(
+        target=read_process_output,
+        args=(process, output_queue),
+        daemon=True
+    )
+    reader.start()
+
+    check_process(root, process, output_queue, loading_window, progress, label)
 
 def main():
     root = tk.Tk()
