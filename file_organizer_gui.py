@@ -17,8 +17,15 @@ def directory_not_selected():
         "Please select a directory first."
     )
     
+def check_process(root, process):
+    if process.poll() is None:
+        root.after(100, lambda: check_process(root, process))
+    else:
+        root.destroy()
 
-def run_organizer(root, directory_entry, dry_run, open_log):
+def run_organizer(root, directory_entry, dry_run, open_log,
+                  run_button, cancel_button, dry_run_checkbox,
+                  open_log_checkbox):
     directory = directory_entry.get()
     if not directory:
         directory_not_selected()
@@ -42,7 +49,12 @@ def run_organizer(root, directory_entry, dry_run, open_log):
         print(f"Could not start organizer: {error}")
         return
     
-    root.attributes("-disabled", True)
+    run_button.config(state="disabled")
+    cancel_button.config(state="disabled")
+    directory_entry.config(state="disabled")
+    dry_run_checkbox.config(state="disabled")
+    open_log_checkbox.config(state="disabled")
+    check_process(root, process)
 
 def main():
     root = tk.Tk()
@@ -96,7 +108,11 @@ def main():
     run_button = ttk.Button(
         button_frame,
         text="Run",
-        command=lambda: run_organizer(root, directory_entry, dry_run, open_log)
+        command=lambda: run_organizer(
+                            root, directory_entry, dry_run, open_log,
+                            run_button, cancel_button, dry_run_checkbox,
+                            open_log_checkbox
+                        )
     )
     run_button.pack(side="left", padx=10)
 
