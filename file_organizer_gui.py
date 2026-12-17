@@ -82,7 +82,7 @@ def main():
     browse_button.pack(side="left")
 
     # Dry Run checkbox
-    dry_run = tk.BooleanVar(value=True)
+    dry_run = tk.BooleanVar(value=False)
 
     dry_run_checkbox = ttk.Checkbutton(
         root,
