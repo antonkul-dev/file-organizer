@@ -5,11 +5,15 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_DIR" || exit 1
 
-TEST_DIR="tests"
+TEST_DIR="$PROJECT_DIR/tests"
 
 if [[ -d "$TEST_DIR" ]]; then
-    find "$TEST_DIR" -mindepth 1 -delete
-    echo "Tests directory cleaned."
+    if find "$TEST_DIR" -mindepth 1 -delete; then
+        echo "Tests directory cleaned."
+    else
+        echo "Failed to clean tests directory."
+        exit 1
+    fi
 else
     echo "Tests directory does not exist."
     exit 1

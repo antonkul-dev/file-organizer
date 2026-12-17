@@ -5,13 +5,15 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_DIR" || exit 1
 
+TEST_DIR="$PROJECT_DIR/tests"
+
 # Alle Dateiendungen aus unserem File Organizer
 EXTENSIONS=(
     pdf docx doc txt odt xlsx pptx
     jpg jpeg png gif svg webp
     mp4 mkv avi mov webm
-    mp3 wav flac ogg aac
-    zip rar 7z tar gz
+    mp3 wav flac ogg aac conf
+    zip rar 7z tar gz apk iso
     py java c cpp js html css
     exe msi deb rpm appimage
 )
@@ -21,7 +23,7 @@ mkdir -p "$TEST_DIR"
 find "$TEST_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 
 # 50 zufällige Dateien erstellen
-for i in $(seq 1 50); do
+for ((i = 1; i <= 50; i++)); do
     RANDOM_INDEX=$((RANDOM % ${#EXTENSIONS[@]}))
     EXTENSION="${EXTENSIONS[$RANDOM_INDEX]}"
 
