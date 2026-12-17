@@ -14,6 +14,7 @@ FILE_CATEGORIES = {
     "Applications": {".exe", ".msi", ".deb", ".rpm", ".appimage"},
     "Other": set()
 }
+
 #Create and configure Logger
 logging.basicConfig(
     level=logging.INFO,
@@ -105,7 +106,6 @@ def organize_directory(directory: Path, dry_run : bool):
                 else:
                     logger.warning(f"File already exists: {destination}")
 
-
 def main():
     args = parse_arguments()
     
@@ -113,7 +113,6 @@ def main():
     dry_run = not args.execute
 
     organize_directory(directory, dry_run)
-
 
 if __name__ == "__main__":
     main()
