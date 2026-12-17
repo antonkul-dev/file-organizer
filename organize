@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 if [[ $# -eq 0 ]]; then
     exec python3 "$SCRIPT_DIR/file_organizer_gui.py"
     exit 0

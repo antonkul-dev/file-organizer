@@ -17,6 +17,8 @@ FILE_CATEGORIES = {
 
 #Create and configure Logger
 logging.basicConfig(
+    filename=Path(__file__).resolve().parent / "log.txt",
+    filemode="w",
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s"
 )
