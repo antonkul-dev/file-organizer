@@ -5,23 +5,31 @@ if [[ $# -eq 0 ]]; then
     exit 0
 fi
 
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
 case "$1" in
     --run)
         if [[ $# -eq 2 ]]; then
-            python3 file_organizer.py "$2" || exit $?
+            python3 "$SCRIPT_DIR/file_organizer.py" "$2"
             exit 0
         fi
-        if [[ $# -eq 3 && $3 == "--execute" ]]; then
-            python3 file_organizer.py "$2" --execute || exit $?
+        if [[ $# -eq 3 && "$3" == "--execute" ]]; then
+            python3 "$SCRIPT_DIR/file_organizer.py" "$2" --execute
             exit 0
         fi
-        echo "Invalid Arguments"
+        echo "Invalid Arguments for --run"
         exit 1
         ;;
     --help)
         echo "Help mode"
+        exit 0
+        ;;
+    --log)
+        echo "Show log"
+        exit 0
         ;;
     *)
         echo "Unknown argument"
+        exit 1
         ;;
 esac
