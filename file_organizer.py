@@ -71,6 +71,10 @@ def organize_directory(directory: Path, dry_run : bool):
         logger.error(f"Could not scan directory {directory}: {error}")
         return
 
+    total_files = sum(len(files) for files in categorized_files.values())
+    processed_files = 0
+    print(f"PROGRESS: 0/{total_files}", flush=True)
+
     for category, files in categorized_files.items():
         new_folder = directory / category
 
@@ -107,6 +111,9 @@ def organize_directory(directory: Path, dry_run : bool):
                         logger.error(f"Could not move {file.name}: {error}")
                 else:
                     logger.warning(f"File already exists: {destination}")
+
+            processed_files += 1
+            print(f"PROGRESS: {processed_files}/{total_files}", flush=True)
 
 def main():
     args = parse_arguments()
