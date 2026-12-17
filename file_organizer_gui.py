@@ -18,6 +18,10 @@ def directory_not_selected():
         "Missing directory",
         "Please select a directory first."
     )
+
+def close_windows(root, loading_window):
+    loading_window.destroy()
+    root.destroy()
     
 def check_process(root, process, output_queue, loading_window, progress, label):
     while not output_queue.empty():
@@ -46,8 +50,13 @@ def check_process(root, process, output_queue, loading_window, progress, label):
             )
         )
     else:
-        loading_window.destroy()
-        root.destroy()
+        if process.returncode == 0:
+            progress.config(value=100)
+            label.config(text="Completed!")
+            root.after(1500, lambda: close_windows(root, loading_window))
+        else:
+            label.config(text="An error occurred!")
+            root.after(2000, lambda: close_windows(root, loading_window))
 
 def show_loading_window(root):
     loading_window = tk.Toplevel(root)

@@ -1,6 +1,7 @@
 from pathlib import Path
 import logging
 import argparse
+import sys
 
 #Dictionary of extensions
 #Extensions can be moved or added freely from Category to Category
@@ -60,21 +61,22 @@ def organize_directory(directory: Path, dry_run : bool):
 
     if not directory.exists():
         logger.error(f"Directory doesnt exists: {directory}")
-        return
+        return False
     if not directory.is_dir():
         logger.error(f"Given path is not a Directory: {directory}")
-        return
+        return False
     
     try:
         categorized_files = scan_directory(directory)
     except OSError as error:
         logger.error(f"Could not scan directory {directory}: {error}")
-        return
+        return False
 
     total_files = sum(len(files) for files in categorized_files.values())
     processed_files = 0
     print(f"PROGRESS: 0/{total_files}", flush=True)
 
+    success = True
     for category, files in categorized_files.items():
         new_folder = directory / category
 
@@ -92,6 +94,10 @@ def organize_directory(directory: Path, dry_run : bool):
                     logger.debug(f"Directory already exists: {new_folder}")
             except OSError as error:
                 logger.error(f"Could not make Directory {new_folder}: {error}")
+                success = False
+                for _ in files:
+                    processed_files += 1
+                    print(f"PROGRESS: {processed_files}/{total_files}", flush=True)
                 continue
 
         for file in files:
@@ -109,11 +115,13 @@ def organize_directory(directory: Path, dry_run : bool):
                         logger.info(f"Moved: {file} to {destination}")
                     except OSError as error:
                         logger.error(f"Could not move {file.name}: {error}")
+                        success = False
                 else:
                     logger.warning(f"File already exists: {destination}")
 
             processed_files += 1
             print(f"PROGRESS: {processed_files}/{total_files}", flush=True)
+    return success
 
 def main():
     args = parse_arguments()
@@ -121,7 +129,10 @@ def main():
     directory = Path(args.directory)
     dry_run = not args.execute
 
-    organize_directory(directory, dry_run)
+    success = organize_directory(directory, dry_run)
+
+    if not success:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()
