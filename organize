@@ -4,10 +4,9 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 if [[ $# -eq 0 ]]; then
     exec python3 "$SCRIPT_DIR/file_organizer_gui.py"
-    exit 0
 fi
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+OPEN_LOG=false
 
 case "$1" in
     --run)
@@ -25,8 +24,12 @@ case "$1" in
 
         for arg in "${@:3}"; do
             case "$arg" in
-                --execute|--log)
+                --execute)
                     PYTHON_ARGS+=("$arg")
+                    ;;
+
+                --log)
+                    OPEN_LOG=true
                     ;;
                 *)
                     echo "Invalid argument: $arg"
@@ -35,7 +38,14 @@ case "$1" in
             esac
         done
 
-        exec python3 "$SCRIPT_DIR/file_organizer.py" "${PYTHON_ARGS[@]}"
+        python3 "$SCRIPT_DIR/file_organizer.py" "${PYTHON_ARGS[@]}"
+        EXIT_CODE=$?
+
+        if [[ "$OPEN_LOG" == true ]]; then
+            "$SCRIPT_DIR/organize" --log
+        fi
+
+        exit "$EXIT_CODE"
         ;;
 
     --help)
@@ -44,7 +54,12 @@ case "$1" in
         ;;
 
     --log)
-        echo "Show log"
+        if [[ -f "$SCRIPT_DIR/log.txt" ]]; then
+            xdg-open "$SCRIPT_DIR/log.txt"
+        else
+            echo "No log file found."
+            exit 1
+        fi
         exit 0
         ;;
 
