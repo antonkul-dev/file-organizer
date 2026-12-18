@@ -90,7 +90,3 @@ file-organizer/
 │   └── clean_tests.sh
 └── README.md
 ```
-
-## License
-
-This project is open-source.
